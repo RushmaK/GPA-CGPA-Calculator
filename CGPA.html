@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>GPA & CGPA Calculator - R21</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    padding: 20px;
+}
+.container {
+    max-width: 1100px;
+    margin: auto;
+    background: #fff;
+    border-radius: 15px;
+    padding: 25px;
+}
+.header {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    padding: 25px;
+    border-radius: 15px;
+    text-align: center;
+    color: white;
+}
+.tab-buttons {
+    display: flex;
+    gap: 10px;
+    margin: 20px 0;
+}
+.tab-btn {
+    flex: 1;
+    padding: 12px;
+    font-weight: bold;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+.tab-btn.active {
+    background: #667eea;
+    color: white;
+}
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+th, td {
+    border: 1px solid #ddd;
+    padding: 10px;
+    text-align: center;
+}
+th {
+    background: #667eea;
+    color: white;
+}
+input, select {
+    width: 100%;
+    padding: 6px;
+}
+.btn {
+    margin-top: 15px;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    background: #667eea;
+    color: white;
+    font-weight: bold;
+}
+.result-box {
+    margin-top: 15px;
+    padding: 15px;
+    background: #38ef7d;
+    border-radius: 10px;
+    text-align: center;
+    font-size: 18px;
+    font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<div class="header">
+    <h1>🎓 GPA & CGPA Calculator (R21)</h1>
+</div>
+
+<div class="tab-buttons">
+    <button class="tab-btn active" onclick="switchTab('gpa')">GPA Calculator</button>
+    <button class="tab-btn" onclick="switchTab('cgpa')">CGPA Calculator</button>
+</div>
+
+<!-- GPA -->
+<div id="gpaTab" class="tab-content active">
+    <label>Number of Courses:</label>
+    <input type="number" id="courseCount" value="5">
+    <button class="btn" onclick="generateGPA()">Generate</button>
+    <div id="gpaTable"></div>
+</div>
+
+<!-- CGPA -->
+<div id="cgpaTab" class="tab-content">
+    <label>Number of Semesters:</label>
+    <input type="number" id="semCount" value="4">
+    <button class="btn" onclick="generateCGPA()">Generate</button>
+    <div id="cgpaTable"></div>
+</div>
+
+</div>
+
+<script>
+function switchTab(tab) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+
+    if (tab === 'gpa') {
+        gpaTab.classList.add('active');
+        document.querySelectorAll('.tab-btn')[0].classList.add('active');
+    } else {
+        cgpaTab.classList.add('active');
+        document.querySelectorAll('.tab-btn')[1].classList.add('active');
+    }
+}
+
+function gradePoint(g) {
+    return { "O":10, "A+":9, "A":8, "B+":7, "B":6, "U":0 }[g] || 0;
+}
+
+/* GPA */
+function generateGPA() {
+    let n = courseCount.value;
+    let html = `<table><tr><th>Course</th><th>Credits</th><th>Grade</th></tr>`;
+    for (let i=1;i<=n;i++) {
+        html += `
+        <tr>
+            <td>Course ${i}</td>
+            <td><input type="number" value="3" class="cr"></td>
+            <td>
+                <select class="gr" onchange="calcGPA()">
+                    <option></option><option>O</option><option>A+</option>
+                    <option>A</option><option>B+</option><option>B</option><option>U</option>
+                </select>
+            </td>
+        </tr>`;
+    }
+    html += `</table><div class="result-box">GPA: <span id="gpaRes">0.00</span></div>`;
+    gpaTable.innerHTML = html;
+}
+
+function calcGPA() {
+    let credits = 0, points = 0;
+    document.querySelectorAll("#gpaTable tr").forEach((r,i)=>{
+        if(i===0) return;
+        let c = +r.querySelector(".cr").value;
+        let g = gradePoint(r.querySelector(".gr").value);
+        credits += c;
+        points += g * c;
+    });
+    gpaRes.innerText = credits ? (points/credits).toFixed(2) : "0.00";
+}
+
+/* CGPA — ANNA UNIVERSITY R21 FORMULA */
+function generateCGPA() {
+    let n = semCount.value;
+    let html = `<table><tr><th>Semester</th><th>GPA</th></tr>`;
+    for(let i=1;i<=n;i++) {
+        html += `
+        <tr>
+            <td>Semester ${i}</td>
+            <td><input type="number" step="0.01" class="sgpa" onchange="calcCGPA()"></td>
+        </tr>`;
+    }
+    html += `</table><div class="result-box">CGPA: <span id="cgpaRes">0.00</span></div>`;
+    cgpaTable.innerHTML = html;
+}
+
+function calcCGPA() {
+    const SEM_CREDITS = 20; // fixed, hidden
+    let totalCredits = 0, totalPoints = 0;
+
+    document.querySelectorAll(".sgpa").forEach(i=>{
+        let gpa = +i.value;
+        if(!isNaN(gpa)) {
+            totalCredits += SEM_CREDITS;
+            totalPoints += gpa * SEM_CREDITS;
+        }
+    });
+
+    cgpaRes.innerText = totalCredits ? (totalPoints/totalCredits).toFixed(2) : "0.00";
+}
+</script>
+
+</body>
+</html>
